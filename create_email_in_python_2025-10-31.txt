@@ -1,0 +1,120 @@
+Here’s how you can create and send an email in Python using the smtplib and email libraries. Below is a simple example:
+Example: Sending a Plain Text Email
+Pythonimport smtplib
+from email.mime.text import MIMEText
+
+# Email details
+sender_email = "your_email@example.com"
+receiver_email = "receiver_email@example.com"
+password = "your_password"
+subject = "Hello from Python!"
+body = "This is a test email sent using Python."
+
+# Create the email
+msg = MIMEText(body)
+msg['Subject'] = subject
+msg['From'] = sender_email
+msg['To'] = receiver_email
+
+# Send the email
+try:
+    with smtplib.SMTP('smtp.gmail.com', 587) as server:
+        server.starttls()  # Secure the connection
+        server.login(sender_email, password)
+        server.send_message(msg)
+        print("Email sent successfully!")
+except Exception as e:
+    print(f"Error: {e}")
+
+
+Example: Sending an HTML Email
+Pythonfrom email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import smtplib
+
+# Email details
+sender_email = "your_email@example.com"
+receiver_email = "receiver_email@example.com"
+password = "your_password"
+subject = "HTML Email from Python"
+html_content = """
+<html>
+  <body>
+    <h1 style="color:blue;">Hello!</h1>
+    <p>This is an <b>HTML</b> email sent using Python.</p>
+  </body>
+</html>
+"""
+
+# Create the email
+msg = MIMEMultipart("alternative")
+msg['Subject'] = subject
+msg['From'] = sender_email
+msg['To'] = receiver_email
+
+# Attach the HTML content
+msg.attach(MIMEText(html_content, "html"))
+
+# Send the email
+try:
+    with smtplib.SMTP('smtp.gmail.com', 587) as server:
+        server.starttls()
+        server.login(sender_email, password)
+        server.send_message(msg)
+        print("HTML email sent successfully!")
+except Exception as e:
+    print(f"Error: {e}")
+
+
+Example: Sending an Email with an Attachment
+Pythonfrom email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email import encoders
+import smtplib
+
+# Email details
+sender_email = "your_email@example.com"
+receiver_email = "receiver_email@example.com"
+password = "your_password"
+subject = "Email with Attachment"
+body = "Please find the attached file."
+
+# Create the email
+msg = MIMEMultipart()
+msg['Subject'] = subject
+msg['From'] = sender_email
+msg['To'] = receiver_email
+
+# Attach the body text
+msg.attach(MIMEText(body, "plain"))
+
+# Attach a file
+filename = "example.txt"  # Replace with your file
+with open(filename, "rb") as attachment:
+    part = MIMEBase("application", "octet-stream")
+    part.set_payload(attachment.read())
+    encoders.encode_base64(part)
+    part.add_header(
+        "Content-Disposition",
+        f"attachment; filename={filename}",
+    )
+    msg.attach(part)
+
+# Send the email
+try:
+    with smtplib.SMTP('smtp.gmail.com', 587) as server:
+        server.starttls()
+        server.login(sender_email, password)
+        server.send_message(msg)
+        print("Email with attachment sent successfully!")
+except Exception as e:
+    print(f"Error: {e}")
+
+
+Important Notes:
+
+Replace your_email@example.com and your_password with your actual email credentials.
+If using Gmail, you may need to enable "Allow less secure apps" or generate an App Password for better security.
+Always handle sensitive information like passwords securely (e.g., use environment variables or a secrets manager).
+
